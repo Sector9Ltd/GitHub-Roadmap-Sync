@@ -1,0 +1,16 @@
+{
+  "repository": "",
+  "branch": "main",
+  "project_number": 0,
+  "project_title": "",
+  "milestone_prefix": "Roadmap",
+  "areas": [
+    "core",
+    "tooling",
+    "docs"
+  ],
+  "milestones": {
+    "v1": "First release",
+    "later": "Follow-up work"
+  }
+}
