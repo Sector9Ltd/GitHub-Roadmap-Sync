@@ -228,7 +228,7 @@ fields(first: 50) { nodes {
 Q_PROJECT = """
 query($login: String!, $number: Int!) {
   repositoryOwner(login: $login) { ... on ProjectV2Owner {
-    projectV2(number: $number) { id title url public %s } }
+    projectV2(number: $number) { id number title url public %s } }
   }
 }""" % FIELDS_FRAGMENT
 
@@ -396,6 +396,10 @@ def main():
         return 1
     if args.apply and args.root.resolve() != roadmap.ROADMAP_DIR.resolve():
         raise GhError("only docs/roadmap can be applied")
+    if args.apply and any(f.section("Done when").strip() == "Describe a test or observable result here."
+                          or f.section("Brief").strip() == "Describe the work and link relevant files here."
+                          for f in features):
+        raise GhError("replace the placeholder acceptance criteria and briefs before publishing")
     if args.apply and any(MARKER_RE.search(text) for f in features for _, text in f.sections):
         raise GhError("card text cannot contain a roadmap-id marker")
     if args.apply:
@@ -407,12 +411,12 @@ def main():
         raise GhError("empty roadmap")
     index = roadmap.by_id(features)
 
-    if not REPO and not args.apply:
+    if (not REPO or not NUMBER) and not args.apply:
         print("Offline preview. Configure roadmap.json for a GitHub comparison.")
         for f in sorted(features, key=roadmap.milestone_key):
             print(f"{f.id} [{f.status}] {milestone_title(f.milestone)} / {f.title}")
         return 0
-    if not REPO:
+    if not REPO or not NUMBER:
         raise GhError("configure roadmap.json before applying")
     print(f"Roadmap sync to {REPO} ({mode}) with {len(features)} cards")
     # Verify the destination before changing issues.
